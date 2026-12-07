@@ -19,7 +19,7 @@ jobs:
 
     strategy:
       matrix:
-        node-version: [24.x]
+        node-version: [24.x, 26.x]
 
     # Read-only access is sufficient — this workflow never pushes commits.
     permissions:
