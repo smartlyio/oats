@@ -50,6 +50,17 @@ export function generateNumericLiteral(value: number | string): string {
 }
 
 /**
+ * Requires value to be numeric.
+ */
+export function requireNumericLiteral(value: unknown): string {
+  const n = Number(value);
+  if (Number.isNaN(n)) {
+    throw new Error(`numeric value required`);
+  }
+  return String(n);
+}
+
+/**
  * Creates a qualified name from the runtime library.
  */
 export function fromLib(...names: string[]): string {
