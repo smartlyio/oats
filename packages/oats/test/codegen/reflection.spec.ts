@@ -93,6 +93,13 @@ describe('codegen/reflection', () => {
       expect(printNode(result)).toBe('{ type: "number", minimum: 0, maximum: 100 }');
     });
 
+    it('generates number reflection with enums', () => {
+      const ctx = createTestContext();
+      expect(() =>
+        generateReflectionType({ type: 'integer', enum: ['0] }; <arbitrary JS>; ({ x: [0'] }, ctx)
+      ).toThrow('numeric value required');
+    });
+
     it('generates number reflection with negative minimum', () => {
       const ctx = createTestContext();
       const result = generateReflectionType({ type: 'number', minimum: -10, maximum: 10 }, ctx);

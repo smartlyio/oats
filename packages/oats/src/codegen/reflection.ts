@@ -7,7 +7,7 @@ import assert from 'assert';
 import { isReferenceObject } from '../util';
 import { GenerationContext } from './context';
 import { ts, str } from '../template';
-import { fromLib, isScalar } from './helpers';
+import { fromLib, generateLiteral, isScalar, requireNumericLiteral } from './helpers';
 
 /**
  * Generates reflection type metadata from a schema.
@@ -62,8 +62,8 @@ export function generateReflectionType(
       schema.enum ? `enum: [${schema.enum.map(v => str(v)).join(', ')}]` : '',
       schema.format ? `format: ${str(schema.format)}` : '',
       schema.pattern ? `pattern: ${str(schema.pattern)}` : '',
-      schema.minLength != null ? `minLength: ${schema.minLength}` : '',
-      schema.maxLength != null ? `maxLength: ${schema.maxLength}` : ''
+      schema.minLength != null ? `minLength: ${requireNumericLiteral(schema.minLength)}` : '',
+      schema.maxLength != null ? `maxLength: ${requireNumericLiteral(schema.maxLength)}` : ''
     ].filter(p => p !== '');
 
     return `{ ${props.join(', ')} }`;
@@ -72,9 +72,9 @@ export function generateReflectionType(
   if (schema.type === 'number' || schema.type === 'integer') {
     const props = [
       `type: ${str(schema.type)}`,
-      schema.enum ? `enum: [${schema.enum.join(', ')}]` : '',
-      schema.minimum != null ? `minimum: ${schema.minimum}` : '',
-      schema.maximum != null ? `maximum: ${schema.maximum}` : ''
+      schema.enum ? `enum: [${schema.enum.map(requireNumericLiteral).join(', ')}]` : '',
+      schema.minimum != null ? `minimum: ${requireNumericLiteral(schema.minimum)}` : '',
+      schema.maximum != null ? `maximum: ${requireNumericLiteral(schema.maximum)}` : ''
     ].filter(p => p !== '');
 
     return `{ ${props.join(', ')} }`;
@@ -83,7 +83,7 @@ export function generateReflectionType(
   if (schema.type === 'boolean') {
     const props = [
       'type: "boolean"',
-      schema.enum ? `enum: [${schema.enum.join(', ')}]` : ''
+      schema.enum ? `enum: [${schema.enum.map(generateLiteral).join(', ')}]` : ''
     ].filter(p => p !== '');
 
     return `{ ${props.join(', ')} }`;
@@ -94,8 +94,8 @@ export function generateReflectionType(
     const props = [
       'type: "array"',
       `items: ${items}`,
-      schema.minItems != null ? `minItems: ${schema.minItems}` : '',
-      schema.maxItems != null ? `maxItems: ${schema.maxItems}` : ''
+      schema.minItems != null ? `minItems: ${requireNumericLiteral(schema.minItems)}` : '',
+      schema.maxItems != null ? `maxItems: ${requireNumericLiteral(schema.maxItems)}` : ''
     ].filter(p => p !== '');
 
     return `{ ${props.join(', ')} }`;
