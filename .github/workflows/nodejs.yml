@@ -19,7 +19,9 @@ jobs:
 
     strategy:
       matrix:
-        node-version: [24.24.0, 26.15.0]
+        include:
+          - node_version_file: .node-version
+          - node_version: 26.15.0
 
     # Read-only access is sufficient — this workflow never pushes commits.
     permissions:
@@ -31,7 +33,8 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: ${{ matrix.node-version }}
+          node-version: ${{ matrix.node_version }}
+          node-version-file: ${{ matrix.node_version_file }}
           cache: pnpm
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
