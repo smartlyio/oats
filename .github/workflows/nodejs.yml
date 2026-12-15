@@ -21,7 +21,7 @@ jobs:
       matrix:
         include:
           - node_version_file: .node-version
-          - node_version: 26.15.0
+          - node_version: 24.24.0
 
     # Read-only access is sufficient — this workflow never pushes commits.
     permissions:
