@@ -4,6 +4,11 @@ packages:
 minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
   - "@smartly/*"
+  - "@types/koa"
+  - eslint
+  - eslint-plugin-jest
+  - eslint-scope
+  - prettier
 
 # Supply chain hardening (see https://pnpm.io/settings)
 engineStrict: true
