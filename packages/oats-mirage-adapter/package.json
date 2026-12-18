@@ -36,7 +36,7 @@
   ],
   "devDependencies": {
     "@smartlyio/oats-runtime": "workspace:^",
-    "@types/lodash": "4.14.195",
+    "@types/lodash": "4.17.28",
     "@types/node": "26.6.12",
     "miragejs": "0.1.47",
     "nodemon": "3.1.14",

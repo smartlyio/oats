@@ -41,7 +41,7 @@
     "@smartlyio/oats": "workspace:^",
     "@smartlyio/oats-runtime": "workspace:^",
     "@types/jest": "30.0.0",
-    "@types/lodash": "4.14.195",
+    "@types/lodash": "4.17.28",
     "@types/node": "26.6.12",
     "jest": "30.5.2",
     "jsverify": "0.8.4",
