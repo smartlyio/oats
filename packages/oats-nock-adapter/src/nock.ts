@@ -1,4 +1,9 @@
-import nock from 'nock';
+import {
+  nock,
+  type NockLegacyReplyContext,
+  type NockScope,
+  type NockScopeWithLegacyReply
+} from './nock-api';
 import * as runtime from '@smartlyio/oats-runtime';
 import assert from 'assert';
 
@@ -137,7 +142,7 @@ function normalizeHeaders(headers: Record<string, unknown> | undefined): Record<
   }, {});
 }
 export class Server<Spec> {
-  private readonly scopes: nock.Scope[] = [];
+  private readonly scopes: NockScope[] = [];
   private routes: Spec = {} as Spec;
   private handlers: Record<string, runtime.server.SafeEndpoint[]> = {};
   private readonly mocks: Record<string, boolean> = {};
@@ -189,7 +194,7 @@ export class Server<Spec> {
     return this;
   }
 
-  addNock(scope: nock.Scope) {
+  addNock(scope: NockScope) {
     this.scopes.push(scope);
   }
 
@@ -215,9 +220,13 @@ export class Server<Spec> {
       return;
     }
     const nocked = this.getNock(server, method, path);
-    nock(server)
-      [method](getPathRegex(path))
-      .reply(function (uri, requestBody, cb) {
+    const scope = nock(server)[method](getPathRegex(path)) as NockScopeWithLegacyReply;
+    scope.reply(function (
+      this: NockLegacyReplyContext,
+      uri: string,
+      requestBody: unknown,
+      cb: (err: Error | null, result?: [number, unknown, Record<string, string>?]) => void
+    ) {
         const headers = normalizeHeaders(this.req.headers);
         const body = getBody(headers['content-type'], requestBody);
         const url = new URL('http://host-for-nock' + uri);

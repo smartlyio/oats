@@ -1,6 +1,9 @@
 import type { Response } from './server';
 import escapeHtml = require('escape-html');
-import encodeUrl = require('encodeurl');
+
+/** encodeurl v3 is ESM; Node exposes it from `require()` as `{ encodeUrl }`. */
+const encodeUrl = (require('encodeurl') as { encodeUrl: (url: string) => string })
+  .encodeUrl;
 
 const REDIRECT_STATUSES = [300, 301, 302, 303, 305, 307, 308] as const;
 const DEFAULT_REDIRECT_STATUS = 302;

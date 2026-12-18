@@ -2,8 +2,9 @@
  * Query, parameter, and response type generators for API endpoints.
  */
 
-import * as oas from 'openapi3-ts';
+import * as oas from 'openapi3-ts/oas30';
 import assert from 'assert';
+import { server } from '@smartlyio/oats-runtime';
 import { deref, isReferenceObject, endpointTypeName, errorTag } from '../util';
 import { resolvedStatusCodes } from '../status-codes';
 import { GenerationContext } from './context';
@@ -272,8 +273,12 @@ export function generateQueryTypes(ctx: GenerationContext): string[] {
   const response: string[] = [];
 
   Object.keys(schema.paths).forEach(path => {
-    Object.keys(schema.paths[path]).forEach(method => {
-      const endpoint: oas.OperationObject = schema.paths[path][method];
+    const pathItem = schema.paths[path];
+    server.supportedMethods.forEach(method => {
+      const endpoint = pathItem[method];
+      if (!endpoint) {
+        return;
+      }
 
       errorTag(`in ${method.toUpperCase()} ${path} query`, () =>
         response.push(

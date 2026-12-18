@@ -4,24 +4,42 @@ import assert from 'assert';
 import * as _ from 'lodash';
 import RandExp from 'randexp';
 
+function resolveBias(local: number | undefined, inherited: number | undefined): number | undefined {
+  const bias = local ?? inherited;
+  return bias !== undefined && bias >= 2 ? bias : undefined;
+}
+
+function hexaString(): fc.Arbitrary<string> {
+  return fc.stringMatching(/^[0-9a-f]*$/);
+}
+
 export class GenType extends fc.Arbitrary<any> {
   private generator: fc.Arbitrary<any> | undefined;
   constructor(private readonly type: reflection.Type, private readonly bias?: number) {
     super();
   }
 
-  withBias(freq: number): fc.Arbitrary<any> {
+  withBias(freq: number): GenType {
     return freq === this.bias ? this : new GenType(this.type, freq);
   }
 
-  generate(mrng: fc.Random): fc.Shrinkable<any> {
+  generate(mrng: fc.Random, biasFactor: number | undefined): fc.Value<any> {
+    return this.getGenerator().generate(mrng, resolveBias(this.bias, biasFactor));
+  }
+
+  canShrinkWithoutContext(value: unknown): value is any {
+    return this.getGenerator().canShrinkWithoutContext(value);
+  }
+
+  shrink(value: any, context: unknown | undefined): fc.Stream<fc.Value<any>> {
+    return this.getGenerator().shrink(value, context);
+  }
+
+  private getGenerator(): fc.Arbitrary<any> {
     if (!this.generator) {
       this.generator = this.makeGenerator();
-      if (this.bias !== undefined) {
-        this.generator = this.generator.withBias(this.bias);
-      }
     }
-    return this.generator.generate(mrng);
+    return this.generator;
   }
 
   private makeGenerator() {
@@ -32,14 +50,13 @@ export class GenType extends fc.Arbitrary<any> {
       }
       if (type.pattern) {
         const gen = new RandExp(type.pattern);
-        return fc
-          .integer()
-          .map(() => {
+        return fc.noShrink(
+          fc.integer().map(() => {
             return gen.gen();
           })
-          .noShrink();
+        );
       }
-      return fc.hexaString();
+      return hexaString();
     }
     if (type.type === 'integer') {
       if (type.enum) {
@@ -98,18 +115,27 @@ class GenObject extends fc.Arbitrary<any> {
     super();
   }
 
-  withBias(freq: number): fc.Arbitrary<any> {
+  withBias(freq: number): GenObject {
     return freq === this.bias ? this : new GenObject(this.props, this.additionalProperties, freq);
   }
 
-  generate(mrng: fc.Random): fc.Shrinkable<any> {
+  generate(mrng: fc.Random, biasFactor: number | undefined): fc.Value<any> {
+    return this.getGenerator().generate(mrng, resolveBias(this.bias, biasFactor));
+  }
+
+  canShrinkWithoutContext(value: unknown): value is any {
+    return this.getGenerator().canShrinkWithoutContext(value);
+  }
+
+  shrink(value: any, context: unknown | undefined): fc.Stream<fc.Value<any>> {
+    return this.getGenerator().shrink(value, context);
+  }
+
+  private getGenerator(): fc.Arbitrary<any> {
     if (!this.generator) {
       this.generator = this.makeGenerator();
-      if (this.bias !== undefined) {
-        this.generator = this.generator.withBias(this.bias);
-      }
     }
-    return this.generator.generate(mrng);
+    return this.generator;
   }
 
   private isScalar(type: string) {
@@ -135,104 +161,47 @@ class GenObject extends fc.Arbitrary<any> {
     const required = Object.keys(this.props).filter(prop => this.props[prop].required);
     const optional = Object.keys(this.props).filter(prop => !this.props[prop].required);
     const smaller = this.bias ? Math.max(this.bias - 1, 1) : 1;
-    const additionalFieldNames = this.additionalProperties
-      ? fc.array(fc.hexaString()).withBias(smaller)
-      : fc.constant([]);
     const generators: { [key: string]: fc.Arbitrary<any> } = {};
     [...required, ...optional].forEach(field => {
-      generators[field] = new GenType(this.props[field].value);
+      generators[field] = new GenType(this.props[field].value, this.bias);
     });
     const additionalGenerator =
       this.additionalProperties === true
         ? fc.anything()
         : this.additionalProperties
-        ? new GenType(this.additionalProperties)
+        ? new GenType(this.additionalProperties, this.bias)
         : fc.anything();
-    return additionalFieldNames
-      .noShrink()
-      .chain(additionalFields => {
-        let fields = this.orderOptionals([...optional, ...additionalFields]);
-        if (smaller < 2) {
-          fields = this.onlyScalars(fields);
-        }
-        return fc.subarray(fields).withBias(smaller);
-      })
-      .noShrink()
-      .chain(optFields => {
-        const allFields = _.uniq([...required, ...optFields]);
-        const object: { [key: string]: fc.Arbitrary<any> } = {};
-        allFields.forEach(field => {
-          object[field] = generators[field] || additionalGenerator;
-        });
-        return new OptRecord(required, object).withBias(smaller);
-      });
-  }
-}
 
-function fullRecordShrinker(
-  value: Record<string, any>,
-  shrinkable: Record<string, fc.Shrinkable<any>>
-) {
-  return new fc.Shrinkable(value, () => {
-    const shrinked: fc.Shrinkable<any>[] = Object.keys(shrinkable).map(key => {
-      return new fc.Shrinkable(value, () =>
-        shrinkable[key]
-          .shrink()
-          .map(keyValue => {
-            return fullRecordShrinker(
-              { ...value, [key]: keyValue.value },
-              { ...shrinkable, [key]: keyValue }
-            );
-          })
-          .join([fullRecordShrinker(value, _.omit(shrinkable, key))].values())
+    const recordFromFields = (fields: string[]) => {
+      const model: { [key: string]: fc.Arbitrary<any> } = {};
+      required.forEach(field => {
+        model[field] = generators[field];
+      });
+      fields.forEach(field => {
+        model[field] = generators[field] || additionalGenerator;
+      });
+      return fc.record(model, { requiredKeys: required });
+    };
+
+    const optionalFieldsArbitrary = (candidateFields: string[]) => {
+      let fields = this.orderOptionals(candidateFields);
+      if (smaller < 2) {
+        fields = this.onlyScalars(fields);
+      }
+      return fc.noShrink(fc.subarray(fields));
+    };
+
+    if (!this.additionalProperties) {
+      return optionalFieldsArbitrary(optional).chain(optFields => recordFromFields(optFields));
+    }
+
+    return fc
+      .noShrink(fc.array(hexaString(), { maxLength: smaller }))
+      .chain((additionalFields: string[]) =>
+        optionalFieldsArbitrary([...optional, ...additionalFields]).chain(optFields =>
+          recordFromFields(_.uniq([...optFields, ...additionalFields]))
+        )
       );
-    });
-    return fc.Stream.nil<fc.Shrinkable<any>>().join(shrinked.values());
-  });
-}
-
-function optRecordShrinker(required: string[], record: Record<string, fc.Shrinkable<any>>) {
-  const value: Record<string, any> = {};
-  Object.keys(record).forEach(key => {
-    value[key] = record[key].value;
-  });
-  const optionalValues = Object.keys(record).filter(key => required.indexOf(key) < 0);
-  return new fc.Shrinkable(value, () => {
-    const filtered: fc.Shrinkable<any>[] = optionalValues.map(key => {
-      return optRecordShrinker(required, _.omit(record, key));
-    });
-    return fc.Stream.nil<fc.Shrinkable<any>>().join(
-      [...filtered, fullRecordShrinker(value, record)].values()
-    );
-  });
-}
-
-class OptRecord extends fc.Arbitrary<any> {
-  constructor(
-    private readonly required: string[],
-    private readonly record: Record<string, fc.Arbitrary<any>>,
-    private readonly bias?: number
-  ) {
-    super();
-    if (bias) {
-      Object.keys(this.record).forEach(key => {
-        this.record[key] = this.record[key].withBias(bias);
-      });
-    }
-  }
-  withBias(freq: number): fc.Arbitrary<any> {
-    if (freq !== this.bias) {
-      return new OptRecord(this.required, this.record, freq);
-    }
-    return this;
-  }
-
-  generate(mrng: fc.Random): fc.Shrinkable<any> {
-    const shrinks: Record<string, fc.Shrinkable<any>> = {};
-    Object.keys(this.record).forEach(key => {
-      shrinks[key] = this.record[key].generate(mrng);
-    });
-    return optRecordShrinker(this.required, shrinks);
   }
 }
 
@@ -269,17 +238,28 @@ class GenNamed<A> extends fc.Arbitrary<A> {
   ) {
     super();
   }
-  withBias(freq: number): fc.Arbitrary<A> {
+  withBias(freq: number): GenNamed<A> {
     return freq === this.bias ? this : new GenNamed(this.named, freq);
   }
 
-  generate(mrng: fc.Random): fc.Shrinkable<A> {
+  generate(mrng: fc.Random, biasFactor: number | undefined): fc.Value<A> {
+    return this.getGenerator().generate(mrng, resolveBias(this.bias, biasFactor));
+  }
+
+  canShrinkWithoutContext(value: unknown): value is A {
+    return this.getGenerator().canShrinkWithoutContext(value);
+  }
+
+  shrink(value: A, context: unknown | undefined): fc.Stream<fc.Value<A>> {
+    return this.getGenerator().shrink(value, context);
+  }
+
+  private getGenerator(): fc.Arbitrary<A> {
     if (!this.generator) {
-      this.generator = new GenType(this.named.definition);
-      if (this.bias !== undefined) {
-        this.generator = this.generator.withBias(this.bias);
-      }
+      this.generator = new GenType(this.named.definition, this.bias).map(object =>
+        this.named.maker(object).success()
+      );
     }
-    return this.generator.generate(mrng).map(object => this.named.maker(object).success());
+    return this.generator;
   }
 }
