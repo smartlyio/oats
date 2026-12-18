@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type * as oas from 'openapi3-ts';
+import type * as oas from 'openapi3-ts/oas30';
 import * as yaml from 'js-yaml';
 import {
   assertEndpointsAreInSpec,

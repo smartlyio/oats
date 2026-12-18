@@ -2,7 +2,7 @@
  * Reflection metadata generation for runtime type information.
  */
 
-import * as oas from 'openapi3-ts';
+import * as oas from 'openapi3-ts/oas30';
 import assert from 'assert';
 import { isReferenceObject } from '../util';
 import { GenerationContext } from './context';
@@ -109,8 +109,7 @@ export function generateReflectionType(
     return `{ type: "unknown" }`;
   }
 
-  assert.fail('todo generateReflectionType', schema);
-  throw new Error();
+  assert.fail('todo generateReflectionType: ' + JSON.stringify(schema));
 }
 
 /**

@@ -2,7 +2,7 @@
  * Maker function and top-level type generation.
  */
 
-import * as oas from 'openapi3-ts';
+import * as oas from 'openapi3-ts/oas30';
 import { isReferenceObject, nonNullableClass } from '../util';
 import { GenerationContext } from './context';
 import { ts } from '../template';
