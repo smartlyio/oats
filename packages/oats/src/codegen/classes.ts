@@ -2,7 +2,7 @@
  * Value class generation for TypeScript output.
  */
 
-import * as oas from 'openapi3-ts';
+import * as oas from 'openapi3-ts/oas30';
 import { GenerationContext } from './context';
 import { ts } from '../template';
 import { runtime, fromLib } from './helpers';

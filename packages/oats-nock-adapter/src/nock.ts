@@ -1,6 +1,6 @@
-import nock from 'nock';
 import * as runtime from '@smartlyio/oats-runtime';
 import assert from 'assert';
+import { nock, type NockScope } from './nock-api';
 
 function parseContentDisposition(contentDispositionValue: string): Record<string, string> {
   return contentDispositionValue
@@ -56,23 +56,31 @@ function parseFormData(boundary: RegExp, value: unknown) {
   }, {});
 }
 
-function getBody(contentType: string | undefined, value: unknown) {
+function getBody(
+  contentType: string | undefined,
+  value: string
+): runtime.server.RequestBody<unknown> | undefined {
   if (!contentType) {
-    return value;
+    return undefined;
   }
   if (/application\/json/.test(contentType)) {
-    return { contentType: 'application/json', value };
+    let jsonValue: unknown = value;
+    try {
+      jsonValue = JSON.parse(value);
+    } catch {
+      // Let the endpoint validate an invalid JSON body.
+    }
+    return { contentType: 'application/json', value: jsonValue };
   }
   const formData = contentType.match(/^multipart\/form-data.*; boundary=([^;]+)/);
   if (formData) {
     const boundary = new RegExp('(?:\r\n)?[^\r\n]*' + formData[1] + '[^\r\n]*(?:\r\n)?');
     return { contentType: 'multipart/form-data', value: parseFormData(boundary, value) };
   }
-  const multipartRelatedData = contentType.match(/^multipart\/related.*; boundary=([^;]+)/);
-  if (multipartRelatedData) {
-    return { contentType: 'multipart/related', value: value };
+  if (/^multipart\/related.*; boundary=([^;]+)/.test(contentType)) {
+    return { contentType: 'multipart/related', value };
   }
-  return value as any;
+  return { contentType, value };
 }
 
 function getQuery(url: URL): undefined | { [key: string]: string } {
@@ -113,31 +121,8 @@ function getPathRegex(pathTemplate: string): RegExp {
   return new RegExp(escapedPath.replace(/ ([^ ]+) /g, '([^?/]+)'));
 }
 
-function normalizeHeaderValue(value: unknown): string {
-  if (Array.isArray(value)) {
-    assert(value.length === 1, 'unexpected length of header array');
-    value = value[0];
-  }
-  if (typeof value === 'string') {
-    return value;
-  }
-  if (typeof value === 'number') {
-    return `${value}`;
-  }
-  assert.fail(`Unknown header value ${value}`);
-}
-
-function normalizeHeaders(headers: Record<string, unknown> | undefined): Record<string, string> {
-  headers = headers || {};
-  return Object.entries(headers).reduce((memo, [key, value]) => {
-    return {
-      ...memo,
-      [key]: normalizeHeaderValue(value)
-    };
-  }, {});
-}
 export class Server<Spec> {
-  private readonly scopes: nock.Scope[] = [];
+  private readonly scopes: NockScope[] = [];
   private routes: Spec = {} as Spec;
   private handlers: Record<string, runtime.server.SafeEndpoint[]> = {};
   private readonly mocks: Record<string, boolean> = {};
@@ -189,7 +174,7 @@ export class Server<Spec> {
     return this;
   }
 
-  addNock(scope: nock.Scope) {
+  addNock(scope: NockScope) {
     this.scopes.push(scope);
   }
 
@@ -217,31 +202,23 @@ export class Server<Spec> {
     const nocked = this.getNock(server, method, path);
     nock(server)
       [method](getPathRegex(path))
-      .reply(function (uri, requestBody, cb) {
-        const headers = normalizeHeaders(this.req.headers);
-        const body = getBody(headers['content-type'], requestBody);
-        const url = new URL('http://host-for-nock' + uri);
+      .reply(async (request: Request) => {
+        const headers = Object.fromEntries(request.headers);
+        const body = getBody(headers['content-type'], await request.text());
+        const url = new URL(request.url);
 
-        nocked({
+        const result = await nocked({
           path,
           method,
           servers: [server],
           op,
           headers,
-          params: getParams(path, uri),
+          params: getParams(path, url.pathname),
           query: getQuery(url),
           body,
           requestContext: null
-        })
-          .then(result => {
-            const status = result.status;
-            const responseBody = result.value.value;
-            const responseHeaders = result.headers;
-            cb(null, [status, responseBody, responseHeaders]);
-          })
-          .catch(e => {
-            cb(e, [400, e.message]);
-          });
+        });
+        return [result.status, result.value.value, result.headers];
       })
       .persist(true);
   }

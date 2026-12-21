@@ -26,7 +26,6 @@
   },
   "dependencies": {
     "@smartlyio/safe-navigation": "^5.1.0",
-    "@types/encodeurl": "3.0.0",
     "@types/escape-html": "1.0.4",
     "buffer": "6.0.3",
     "encodeurl": "3.0.1",

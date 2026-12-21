@@ -7,7 +7,7 @@ import * as types from '../tmp/openapi.types.generated';
 
 import * as api2 from '../tmp/client2.types.generated';
 import * as types2 from '../tmp/openapi2.types.generated';
-import * as nock from 'nock';
+import { nock } from '../src/nock-api';
 import assert from 'assert';
 
 describe('server', () => {

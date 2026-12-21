@@ -2,7 +2,7 @@
  * Pure utility functions for code generation with no context dependency.
  */
 
-import * as oas from 'openapi3-ts';
+import * as oas from 'openapi3-ts/oas30';
 import { NameMapper } from '../util';
 import { quoteProp, str } from '../template';
 
