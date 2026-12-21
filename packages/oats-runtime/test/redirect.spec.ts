@@ -115,4 +115,11 @@ describe('redirect()', () => {
       headers: { Location: encodedUrl }
     });
   });
+
+  it('encodes long URLs without splitting Unicode characters', () => {
+    const url = '/' + ' '.repeat(20000) + '😀' + '%'.repeat(20000);
+    const encodedUrl = '/' + '%20'.repeat(20000) + '%F0%9F%98%80' + '%25'.repeat(20000);
+
+    expect(redirect(url).headers.Location).toBe(encodedUrl);
+  });
 });
