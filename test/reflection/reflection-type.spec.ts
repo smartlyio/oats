@@ -1,6 +1,6 @@
 import * as runtime from '@smartlyio/oats-runtime';
 import { reflection as reflectionType } from '@smartlyio/oats-runtime';
-import * as fc from 'fast-check';
+import * as fc from 'fast-check-2';
 import { generator as gen } from '@smartlyio/oats-fast-check';
 import * as testType from './tmp/fixture.types.generated';
 

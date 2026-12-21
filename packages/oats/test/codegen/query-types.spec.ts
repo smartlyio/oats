@@ -1,4 +1,4 @@
-import * as oas from 'openapi3-ts';
+import * as oas from 'openapi3-ts/oas30';
 import { createContext, GenerationState, Options } from '../../src/codegen/context';
 import {
   generateContentSchemaType,

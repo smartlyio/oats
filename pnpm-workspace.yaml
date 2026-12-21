@@ -1,5 +1,6 @@
 packages:
   - packages/*
+  - tooling/eslint
 
 minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
@@ -18,7 +19,7 @@ verifyDepsBeforeRun: false
 
 # Install/postinstall scripts run only for explicitly allowlisted packages.
 strictDepBuilds: true
-allowBuilds: { '@swc/core': true, esbuild: true }
+allowBuilds: { '@parcel/watcher': false, '@swc/core': true, esbuild: true }
 
 # Transitive deps must resolve from the registry, not git/tarball URLs.
 blockExoticSubdeps: true

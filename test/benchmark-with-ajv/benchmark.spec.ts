@@ -60,12 +60,18 @@ function printTable(title: string, bench: Bench) {
 describe.each([
   { props: 100, levels: 2 },
   { props: 2, levels: 5 }
-])('Against AJV with props %props, levels %levels', ({ props, levels }) => {
+])('Against AJV with props $props, levels $levels', ({ props, levels }) => {
+  const benchmarkOptions = {
+    time: 0,
+    warmupTime: 0,
+    iterations: props === 100 ? 16 : 1000,
+    warmupIterations: props === 100 ? 2 : 100
+  };
   it('taggedTypes bench', async () => {
     const jsonSchema = jsonSchemafy('taggedObject', schema);
     const validate = ajv.compile(jsonSchema);
     const data = createNode(props, levels, 'tag5');
-    const bench = new Bench();
+    const bench = new Bench(benchmarkOptions);
     bench
       .add('ajv nested types', () => {
         validate(data);
@@ -73,7 +79,6 @@ describe.each([
       .add('oats nested types', () => {
         server.typeTaggedObjectUnion.maker(data);
       });
-    await bench.warmup();
     await bench.run();
     printTable(`TaggedObjectUnion with props ${props} levels ${levels}`, bench);
   });
@@ -81,7 +86,7 @@ describe.each([
     const jsonSchema = jsonSchemafy('nestedObject', schema);
     const validate = ajv.compile(jsonSchema);
     const data = createNode(props, levels);
-    const bench = new Bench();
+    const bench = new Bench(benchmarkOptions);
     bench
       .add('ajv nested types', () => {
         validate(data);
@@ -89,7 +94,6 @@ describe.each([
       .add('oats nested types', () => {
         server.typeNestedObject.maker(data);
       });
-    await bench.warmup();
     await bench.run();
     printTable(`NestedObject with props ${props} levels ${levels}`, bench);
   });

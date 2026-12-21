@@ -589,7 +589,10 @@ interface FormDataArguments {
 export type Binary = File | Buffer | FormBinary;
 
 export class FormBinary {
-  constructor(readonly binary: Binary, readonly options?: FormDataArguments['options']) {}
+  constructor(
+    readonly binary: Binary,
+    readonly options?: FormDataArguments['options']
+  ) {}
 }
 
 enum FileBrand {}
@@ -598,7 +601,11 @@ export class File {
   // @ts-ignore
   private brand: FileBrand;
 
-  constructor(readonly path: string, readonly size: number, readonly name?: string) {}
+  constructor(
+    readonly path: string,
+    readonly size: number,
+    readonly name?: string
+  ) {}
 }
 
 function checkBinary(value: any) {
