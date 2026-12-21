@@ -113,29 +113,6 @@ function getPathRegex(pathTemplate: string): RegExp {
   return new RegExp(escapedPath.replace(/ ([^ ]+) /g, '([^?/]+)'));
 }
 
-function normalizeHeaderValue(value: unknown): string {
-  if (Array.isArray(value)) {
-    assert(value.length === 1, 'unexpected length of header array');
-    value = value[0];
-  }
-  if (typeof value === 'string') {
-    return value;
-  }
-  if (typeof value === 'number') {
-    return `${value}`;
-  }
-  assert.fail(`Unknown header value ${value}`);
-}
-
-function normalizeHeaders(headers: Record<string, unknown> | undefined): Record<string, string> {
-  headers = headers || {};
-  return Object.entries(headers).reduce((memo, [key, value]) => {
-    return {
-      ...memo,
-      [key]: normalizeHeaderValue(value)
-    };
-  }, {});
-}
 export class Server<Spec> {
   private readonly scopes: nock.Scope[] = [];
   private routes: Spec = {} as Spec;
@@ -217,12 +194,17 @@ export class Server<Spec> {
     const nocked = this.getNock(server, method, path);
     nock(server)
       [method](getPathRegex(path))
-      .reply(function (uri, requestBody, cb) {
-        const headers = normalizeHeaders(this.req.headers);
+      .reply(async (request: Request) => {
+        const headers = Object.fromEntries(request.headers.entries());
+        const text = await request.text();
+        const requestBody = /application\/json/.test(headers['content-type'] || '') && text
+          ? JSON.parse(text)
+          : text;
         const body = getBody(headers['content-type'], requestBody);
-        const url = new URL('http://host-for-nock' + uri);
+        const url = new URL(request.url);
+        const uri = url.pathname + url.search;
 
-        nocked({
+        const result = await nocked({
           path,
           method,
           servers: [server],
@@ -232,16 +214,8 @@ export class Server<Spec> {
           query: getQuery(url),
           body,
           requestContext: null
-        })
-          .then(result => {
-            const status = result.status;
-            const responseBody = result.value.value;
-            const responseHeaders = result.headers;
-            cb(null, [status, responseBody, responseHeaders]);
-          })
-          .catch(e => {
-            cb(e, [400, e.message]);
-          });
+        });
+        return [result.status, result.value.value, result.headers];
       })
       .persist(true);
   }

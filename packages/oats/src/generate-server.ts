@@ -1,4 +1,4 @@
-import * as oas from 'openapi3-ts';
+import * as oas from 'openapi3-ts/oas30';
 import assert from 'assert';
 import * as oautil from './util';
 import { server, client } from '@smartlyio/oats-runtime';

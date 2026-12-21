@@ -2,7 +2,7 @@
  * Query, parameter, and response type generators for API endpoints.
  */
 
-import * as oas from 'openapi3-ts';
+import * as oas from 'openapi3-ts/oas30';
 import assert from 'assert';
 import { deref, isReferenceObject, endpointTypeName, errorTag } from '../util';
 import { resolvedStatusCodes } from '../status-codes';
@@ -273,7 +273,7 @@ export function generateQueryTypes(ctx: GenerationContext): string[] {
 
   Object.keys(schema.paths).forEach(path => {
     Object.keys(schema.paths[path]).forEach(method => {
-      const endpoint: oas.OperationObject = schema.paths[path][method];
+      const endpoint = (schema.paths[path] as Record<string, oas.OperationObject>)[method];
 
       errorTag(`in ${method.toUpperCase()} ${path} query`, () =>
         response.push(
