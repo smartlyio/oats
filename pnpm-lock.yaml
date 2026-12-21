@@ -261,8 +261,8 @@ importers:
         specifier: 5.5.7
         version: 5.5.7(eslint-config-prettier@10.2.0(eslint@10.17.0(supports-color@8.1.1)))(eslint@10.17.0(supports-color@8.1.1))(prettier@3.10.3)
       fast-check:
-        specifier: 4.11.0
-        version: 4.11.0
+        specifier: 2.25.0
+        version: 2.25.0
       jest:
         specifier: 30.5.2
         version: 30.5.2(@types/node@26.6.12)(supports-color@8.1.1)
