@@ -1,6 +1,10 @@
 import type { Response } from './server';
 import escapeHtml = require('escape-html');
-import encodeUrl = require('encodeurl');
+
+// Node loads encodeurl's ESM exports synchronously from CommonJS.
+const { encodeUrl } = require('encodeurl') as typeof import('encodeurl', {
+  with: { 'resolution-mode': 'import' }
+});
 
 const REDIRECT_STATUSES = [300, 301, 302, 303, 305, 307, 308] as const;
 const DEFAULT_REDIRECT_STATUS = 302;

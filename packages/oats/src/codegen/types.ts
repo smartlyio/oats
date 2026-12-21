@@ -2,7 +2,7 @@
  * Type generation functions for converting OpenAPI schemas to TypeScript types.
  */
 
-import * as oas from 'openapi3-ts';
+import * as oas from 'openapi3-ts/oas30';
 import assert from 'assert';
 import * as _ from 'lodash';
 import { isReferenceObject, SchemaObject, errorTag } from '../util';
