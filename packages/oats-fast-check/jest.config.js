@@ -17,7 +17,5 @@ module.exports = {
   transform: {
     '^.+\\.(ts|js)x?$': '@swc/jest',
   },
-  // The examples run Jest directly and load encodeurl through the CommonJS runtime.
-  transformIgnorePatterns: ['/node_modules/(?!\\.pnpm/encodeurl@|encodeurl/)'],
   setupFilesAfterEnv: [],
 };

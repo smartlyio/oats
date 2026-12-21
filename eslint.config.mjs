@@ -76,11 +76,11 @@ export default defineConfig(
     rules: { '@typescript-eslint/ban-ts-comment': 'off' }
   },
   {
-    files: ['packages/oats-runtime/src/redirect.ts', 'packages/oats-nock-adapter/src/nock-api.ts'],
+    files: ['packages/oats-nock-adapter/src/nock-api.ts'],
     rules: {
       '@typescript-eslint/no-require-imports': [
         'error',
-        { allowAsImport: true, allow: ['^encodeurl$', '^nock$'] }
+        { allowAsImport: true, allow: ['^nock$'] }
       ]
     }
   }

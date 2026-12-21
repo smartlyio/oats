@@ -28,7 +28,7 @@
     "@smartlyio/safe-navigation": "^5.1.0",
     "@types/escape-html": "1.0.4",
     "buffer": "6.0.3",
-    "encodeurl": "3.0.1",
+    "encodeurl": "2.0.3",
     "escape-html": "1.0.3",
     "lodash": "^4.17.20"
   },
@@ -43,6 +43,7 @@
   ],
   "devDependencies": {
     "@jest/globals": "30.5.2",
+    "@types/encodeurl": "1.0.3",
     "@types/jest": "30.0.0",
     "@types/lodash": "4.14.195",
     "@types/node": "26.6.12",
