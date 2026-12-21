@@ -17,15 +17,15 @@ describe('setHeaders', () => {
     const res = setHeaders(json(100, null), { value: 1 });
 
     // @ts-expect-error
-    res.headers.wrongValue;
+    void res.headers.wrongValue;
     expect(res.headers.value).toEqual(1);
   });
 
   it('defaults headers to record type if none are given', () => {
     const res = json(100, null);
 
-    res.headers.anyValue;
-    res.headers.value;
+    void res.headers.anyValue;
+    void res.headers.value;
     expect(res.headers).toEqual({});
   });
 

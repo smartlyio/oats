@@ -3,9 +3,8 @@ import { assert } from './assert';
 
 type HasOnlyOptionalTypes<O> = Partial<O> extends O ? true : O extends void ? true : false;
 
-type MakeOptional<O, K extends string> = true extends HasOnlyOptionalTypes<O>
-  ? { [P in K]?: O }
-  : { [P in K]: O };
+type MakeOptional<O, K extends string> =
+  true extends HasOnlyOptionalTypes<O> ? { [P in K]?: O } : { [P in K]: O };
 
 export type ClientArg<
   H extends server.Headers | void,
@@ -20,9 +19,10 @@ export type ClientEndpoint<
   Q extends server.Query | void,
   B extends server.RequestBody<any> | void,
   R extends server.Response<number, any, any, Record<string, any>>
-> = object extends ClientArg<H, Q, B>
-  ? (ctx?: ClientArg<H, Q, B>) => Promise<R>
-  : (ctx: ClientArg<H, Q, B>) => Promise<R>;
+> =
+  object extends ClientArg<H, Q, B>
+    ? (ctx?: ClientArg<H, Q, B>) => Promise<R>
+    : (ctx: ClientArg<H, Q, B>) => Promise<R>;
 
 type PathParam = (param: string | number) => ClientSpec | ClientEndpoint<any, any, any, any>;
 export interface ClientSpec {

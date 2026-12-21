@@ -1,8 +1,9 @@
 import * as runtime from '../src/runtime';
 
-const tag = Symbol();
+/* eslint-disable @typescript-eslint/no-unused-vars -- These symbols are type brands. */
+declare const tag: unique symbol;
 type Value = runtime.BrandedScalar<string, typeof tag>;
-const tag2 = Symbol();
+declare const tag2: unique symbol;
 type Value2 = runtime.BrandedScalar<string, typeof tag2>;
 
 enum BrandOfUnionValue1 {}
@@ -12,17 +13,18 @@ type UnionValue2 = runtime.BrandedScalar<'c' | 'd', BrandOfUnionValue2>;
 enum BrandOfNestedValue {}
 type NestedValue = runtime.BrandedScalar<UnionValue1 | UnionValue2, BrandOfNestedValue>;
 
-const tagNum = Symbol();
+declare const tagNum: unique symbol;
 type ValueNum = runtime.BrandedScalar<number, typeof tagNum>;
-const tagBool = Symbol();
+declare const tagBool: unique symbol;
 type ValueBool = runtime.BrandedScalar<boolean, typeof tagBool>;
-const tagNull = Symbol();
+declare const tagNull: unique symbol;
 type ValueNull = runtime.BrandedScalar<null, typeof tagNull>;
-const tagUndefined = Symbol();
+declare const tagUndefined: unique symbol;
 type ValueUndefined = runtime.BrandedScalar<undefined, typeof tagUndefined>;
 
-const tagNullOrString = Symbol();
+declare const tagNullOrString: unique symbol;
 type ValueNullOrString = runtime.BrandedScalar<null | string, typeof tagNullOrString>;
+/* eslint-enable @typescript-eslint/no-unused-vars */
 
 function assignableTo<T>(_t: T) {
   return;
@@ -51,7 +53,7 @@ describe('ShapeOf', () => {
     // readonly shape cannot be assigned to writable
     // @ts-expect-error
     const r: WritableFieldValueWithBrand = p;
-    r == p;
+    void r;
   });
 
   it('works with branded types', () => {
@@ -160,6 +162,7 @@ describe('ShapeOf', () => {
     it('does not leak the shape tags to destructuring', () => {
       const a: CustomShaped = { f: 1 } as any;
       const { ...r } = a;
+      void r;
       assignableTo<runtime.ShapeOf<typeof r>>({ f: 1 });
       // @ts-expect-error shape gets leaked :shrug:
       assignableTo<runtime.ShapeOf<typeof r>>('abc');
@@ -193,6 +196,6 @@ describe('Branding', () => {
 
     // @ts-expect-error cannot destructure branded scalars
     const { ...r } = 'a' as Value;
-    r === r;
+    void r;
   });
 });

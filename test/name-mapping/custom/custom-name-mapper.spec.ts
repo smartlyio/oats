@@ -7,7 +7,7 @@ describe('mapping works', () => {
     const b = types.ReflectionItemTypeWithSuffix;
     const a: types.ShapeOfItemTypeWithSuffix = something;
     const r = types.ReflectionNullableObjectWithSuffix;
-    a || b || c || r;
+    void (a || b || c || r);
   });
 
   it('provides makers', () => {
