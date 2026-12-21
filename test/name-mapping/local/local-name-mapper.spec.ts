@@ -7,7 +7,7 @@ describe('mapping works', () => {
     const b = types.typeItem;
     const a: types.ShapeOfItemType = something;
     const r = types.typeNullableObject;
-    a || b || c || r;
+    void (a || b || c || r);
   });
 
   it('provides makers', () => {

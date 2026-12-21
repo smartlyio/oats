@@ -22,13 +22,14 @@ type WritableArray<T> = Array<Writable<T>>;
 type Fun = (...a: any[]) => any;
 
 type WritableObject<T> = { -readonly [P in keyof T]: Writable<T[P]> };
-export type Writable<T> = T extends ReadonlyArray<infer R>
-  ? WritableArray<R>
-  : T extends Fun
-  ? T
-  : T extends object
-  ? WritableObject<T>
-  : T;
+export type Writable<T> =
+  T extends ReadonlyArray<infer R>
+    ? WritableArray<R>
+    : T extends Fun
+      ? T
+      : T extends object
+        ? WritableObject<T>
+        : T;
 
 export function toJSON<Cls>(value: Cls): Cls extends ValueClass ? Writable<ShapeOf<Cls>> : never {
   return toShape(value) as any;

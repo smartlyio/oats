@@ -50,7 +50,7 @@ function adapter<Registry extends mirageTypes.AnyRegistry, RequestContext>(
     logging?: boolean;
   }
 ): runtime.server.ServerAdapter {
-  // eslint-disable-next-line no-console, @typescript-eslint/no-empty-function
+  // eslint-disable-next-line no-console
   const log = opts?.logging !== false ? console.log : () => {};
 
   return (

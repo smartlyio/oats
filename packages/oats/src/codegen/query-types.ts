@@ -44,16 +44,19 @@ export function generateContentSchemaType(content: oas.ContentObject): oas.Schem
  */
 export function generateHeadersSchemaType(headers: oas.HeadersObject): oas.SchemaObject {
   const required: string[] = [];
-  const properties = Object.entries(headers).reduce((memo, [headerName, headerObject]) => {
-    if (isReferenceObject(headerObject)) {
-      required.push(headerName);
-      return { ...memo, [headerName]: headerObject };
-    } else if (headerObject.schema) {
-      if (headerObject.required) required.push(headerName);
-      return { ...memo, [headerName]: headerObject.schema };
-    }
-    return memo;
-  }, {} as { [key: string]: oas.SchemaObject | oas.ReferenceObject });
+  const properties = Object.entries(headers).reduce(
+    (memo, [headerName, headerObject]) => {
+      if (isReferenceObject(headerObject)) {
+        required.push(headerName);
+        return { ...memo, [headerName]: headerObject };
+      } else if (headerObject.schema) {
+        if (headerObject.required) required.push(headerName);
+        return { ...memo, [headerName]: headerObject.schema };
+      }
+      return memo;
+    },
+    {} as { [key: string]: oas.SchemaObject | oas.ReferenceObject }
+  );
 
   return {
     type: 'object',

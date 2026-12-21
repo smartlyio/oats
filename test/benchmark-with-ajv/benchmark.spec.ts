@@ -60,7 +60,7 @@ function printTable(title: string, bench: Bench) {
 describe.each([
   { props: 100, levels: 2 },
   { props: 2, levels: 5 }
-])('Against AJV with props %props, levels %levels', ({ props, levels }) => {
+])('Against AJV with props $props, levels $levels', ({ props, levels }) => {
   it('taggedTypes bench', async () => {
     const jsonSchema = jsonSchemafy('taggedObject', schema);
     const validate = ajv.compile(jsonSchema);

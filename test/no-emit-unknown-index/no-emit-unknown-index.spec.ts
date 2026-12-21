@@ -7,6 +7,6 @@ describe('unknown index signatures', () => {
     // @ts-expect-error extra prop
     const nok2: server.ShapeOfExplicitAdditional = { foo: 'a', a: 'a' };
     const nok3: server.ShapeOfTypedAdditional = { foo: 'a', a: 'a' };
-    nok && nok2 && nok3;
+    void (nok && nok2 && nok3);
   });
 });
