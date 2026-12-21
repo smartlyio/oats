@@ -24,6 +24,8 @@ type ValueUndefined = runtime.BrandedScalar<undefined, typeof tagUndefined>;
 const tagNullOrString = Symbol();
 type ValueNullOrString = runtime.BrandedScalar<null | string, typeof tagNullOrString>;
 
+void [tag, tag2, tagNum, tagBool, tagNull, tagUndefined, tagNullOrString];
+
 function assignableTo<T>(_t: T) {
   return;
 }
@@ -160,6 +162,7 @@ describe('ShapeOf', () => {
     it('does not leak the shape tags to destructuring', () => {
       const a: CustomShaped = { f: 1 } as any;
       const { ...r } = a;
+      void r;
       assignableTo<runtime.ShapeOf<typeof r>>({ f: 1 });
       // @ts-expect-error shape gets leaked :shrug:
       assignableTo<runtime.ShapeOf<typeof r>>('abc');

@@ -115,8 +115,7 @@ function generateComponentSchemas(ctx: ReturnType<typeof createContext>): string
  */
 function generateComponentRequestsAndResponses(
   components:
-    | { [key: string]: oas.ResponseObject | oas.RequestBodyObject | oas.ReferenceObject }
-    | undefined,
+    { [key: string]: oas.ResponseObject | oas.RequestBodyObject | oas.ReferenceObject } | undefined,
   ctx: ReturnType<typeof createContext>
 ): string[] {
   const result: string[] = [];

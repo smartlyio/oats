@@ -42,14 +42,14 @@ export function instanceAssign(
 export type ShapeOf<A> = A extends Scalar
   ? ScalarWithoutBrand<A>
   : A extends ShapedClass<infer S>
-  ? S
-  : unknown extends A
-  ? unknown
-  : A extends Array<infer Item>
-  ? Array<ShapeOf<Item>>
-  : A extends ReadonlyArray<infer Item>
-  ? ReadonlyArray<ShapeOf<Item>>
-  : { [K in keyof A]: ShapeOf<A[K]> };
+    ? S
+    : unknown extends A
+      ? unknown
+      : A extends Array<infer Item>
+        ? Array<ShapeOf<Item>>
+        : A extends ReadonlyArray<infer Item>
+          ? ReadonlyArray<ShapeOf<Item>>
+          : { [K in keyof A]: ShapeOf<A[K]> };
 
 class ShapedClass<Shape> {
   // @ts-ignore
@@ -121,12 +121,7 @@ export function set<Cls>(
 }
 
 export type ValueType =
-  | valueClass.ValueClass
-  | { [key: string]: any }
-  | readonly any[]
-  | string
-  | boolean
-  | number;
+  valueClass.ValueClass | { [key: string]: any } | readonly any[] | string | boolean | number;
 
 export function map<A extends ValueType, T extends ValueType>(
   value: A,

@@ -197,9 +197,8 @@ export class Server<Spec> {
       .reply(async (request: Request) => {
         const headers = Object.fromEntries(request.headers.entries());
         const text = await request.text();
-        const requestBody = /application\/json/.test(headers['content-type'] || '') && text
-          ? JSON.parse(text)
-          : text;
+        const requestBody =
+          /application\/json/.test(headers['content-type'] || '') && text ? JSON.parse(text) : text;
         const body = getBody(headers['content-type'], requestBody);
         const url = new URL(request.url);
         const uri = url.pathname + url.search;

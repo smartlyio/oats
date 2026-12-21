@@ -6,7 +6,10 @@ import RandExp from 'randexp';
 
 export class GenType extends fc.Arbitrary<any> {
   private generator: fc.Arbitrary<any> | undefined;
-  constructor(private readonly type: reflection.Type, private readonly bias?: number) {
+  constructor(
+    private readonly type: reflection.Type,
+    private readonly bias?: number
+  ) {
     super();
   }
 
@@ -146,8 +149,8 @@ class GenObject extends fc.Arbitrary<any> {
       this.additionalProperties === true
         ? fc.anything()
         : this.additionalProperties
-        ? new GenType(this.additionalProperties)
-        : fc.anything();
+          ? new GenType(this.additionalProperties)
+          : fc.anything();
     return additionalFieldNames
       .noShrink()
       .chain(additionalFields => {
