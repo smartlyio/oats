@@ -1,0 +1,41 @@
+openapi: 3.0.0
+info:
+  title: YAML merge test
+  version: 1.0.0
+x-base-properties: &baseProperties
+  inherited:
+    type: string
+x-extra-properties: &extraProperties
+  another:
+    type: integer
+x-error-responses: &errors
+  '400':
+    description: Bad request
+    content:
+      application/json:
+        schema:
+          type: string
+paths:
+  /items:
+    get:
+      responses:
+        <<: *errors
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: string
+components:
+  schemas:
+    Item:
+      type: object
+      required:
+        - inherited
+        - another
+        - specific
+      properties:
+        <<: *baseProperties
+        <<: *extraProperties
+        specific:
+          type: boolean
