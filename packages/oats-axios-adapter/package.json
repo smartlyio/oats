@@ -40,7 +40,7 @@
     "@types/form-data": "2.5.0",
     "axios": "1.20.0",
     "jest": "30.5.2",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   },
   "gitHead": "6afcbb2c8491c594374a82f06c1df5f858ed7681"
 }

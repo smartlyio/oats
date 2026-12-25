@@ -45,14 +45,14 @@
     "@jest/globals": "30.5.2",
     "@types/encodeurl": "1.0.3",
     "@types/jest": "30.0.0",
-    "@types/lodash": "4.14.195",
+    "@types/lodash": "4.17.28",
     "@types/node": "26.6.12",
     "fast-check": "4.11.0",
     "jest": "30.5.2",
     "jsverify": "0.8.4",
     "prettier": "3.10.3",
     "tsconfig-paths": "4.2.0",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   },
   "gitHead": "6afcbb2c8491c594374a82f06c1df5f858ed7681"
 }
