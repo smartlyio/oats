@@ -39,10 +39,10 @@
   "devDependencies": {
     "@smartlyio/oats-runtime": "workspace:^",
     "@types/koa": "3.0.6",
-    "@types/koa-router": "7.4.4",
-    "@types/lodash": "4.14.195",
+    "@types/koa-router": "7.4.10",
+    "@types/lodash": "4.14.202",
     "@types/node": "26.6.12",
-    "koa": "3.3.0",
+    "koa": "3.3.1",
     "koa-body": "8.0.1",
     "koa-router": "14.0.0",
     "typescript": "7.0.2"
