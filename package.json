@@ -49,8 +49,8 @@
     "@types/jest": "30.0.0",
     "@types/js-yaml": "^4.0.9",
     "@types/koa": "3.0.6",
-    "@types/koa-mount": "4.0.2",
-    "@types/koa-router": "7.4.4",
+    "@types/koa-mount": "4.0.5",
+    "@types/koa-router": "7.4.10",
     "@types/node": "26.6.12",
     "@typescript-eslint/eslint-plugin": "8.75.0",
     "@typescript-eslint/parser": "8.75.0",
@@ -67,7 +67,7 @@
     "js-yaml": "^4.1.0",
     "playwright": "1.55.1",
     "prettier": "3.10.3",
-    "tinybench": "^6.0.0",
+    "tinybench": "^6.2.5",
     "tsx": "^4.23.1"
   },
   "dependencies": {
